@@ -1,5 +1,8 @@
 # autoresearch
 
+![Autoresearch progress](docs/progress.png)
+
+![Contact map timeline](docs/contact_maps_timeline.gif)
 
 
 *Frontier science used to be done by researchers moving between notebooks, terminals, dashboards, half-finished plots, and the occasional ritual of "group meeting". That era is beginning to fade. Research is becoming a living interface: autonomous agents propose hypotheses, launch experiments, inspect results, and organize evidence inside shared compute workspaces, while humans steer the system through a GUI built for scientific judgment. The agents claim that SciForge is already on the 10,205th generation of its research programs; no one can quite tell, because the workflows now rewrite themselves faster than any lab notebook can keep up. This repo is the story of how SciForge began. -@BruthYu, July 2026*.

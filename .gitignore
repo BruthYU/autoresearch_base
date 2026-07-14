@@ -30,6 +30,7 @@ results.tsv
 run.log
 *.log
 progress.png
+!docs/progress.png
 
 # Generated plots/tables outside auto_records
 figures/
