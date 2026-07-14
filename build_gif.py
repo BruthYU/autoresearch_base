@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-DEFAULT_DURATION_SECONDS = 0.6
+DEFAULT_DURATION_SECONDS = 0.8
 DEFAULT_OUTPUT = "docs/contact_maps_timeline.gif"
 
 
