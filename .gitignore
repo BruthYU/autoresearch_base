@@ -1,0 +1,45 @@
+# Python/cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments
+.venv/
+venv/
+env/
+.env
+.python-version
+
+# Prepared data and model artifacts
+protein_data/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.cif
+
+# Experiment outputs
+auto_records/
+results.tsv
+run.log
+*.log
+progress.png
+
+# Generated plots/tables outside auto_records
+figures/
+predictions/
+outputs/
+*.csv
+*.jsonl
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
