@@ -42,7 +42,7 @@ from prepare import (
 # Experiment knobs (agent-editable)
 # ---------------------------------------------------------------------------
 
-LAYER = 0                 # default to layer 0; must exist in protein_data
+LAYER = 19                # default layer; must exist in protein_data
 SEED = 42
 
 EPOCHS = 200
