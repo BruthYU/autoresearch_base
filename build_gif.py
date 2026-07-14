@@ -12,7 +12,39 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 DEFAULT_DURATION_SECONDS = 0.8
+DEFAULT_SCALE = 0.5
 DEFAULT_OUTPUT = "docs/contact_maps_timeline.gif"
+
+UI_PALETTE_COLORS = [
+    (32, 160, 90),
+    (12, 95, 52),
+    (215, 55, 55),
+    (130, 24, 24),
+    (218, 218, 218),
+    (165, 165, 165),
+    (250, 250, 250),
+    (255, 255, 255),
+    (210, 210, 210),
+    (205, 205, 205),
+    (80, 80, 80),
+    (70, 70, 70),
+    (120, 120, 120),
+]
+
+try:
+    RESAMPLE_LANCZOS = Image.Resampling.LANCZOS
+except AttributeError:
+    RESAMPLE_LANCZOS = Image.LANCZOS
+
+try:
+    DITHER_NONE = Image.Dither.NONE
+except AttributeError:
+    DITHER_NONE = Image.NONE
+
+try:
+    PALETTE_ADAPTIVE = Image.Palette.ADAPTIVE
+except AttributeError:
+    PALETTE_ADAPTIVE = Image.ADAPTIVE
 
 
 @dataclass(frozen=True)
@@ -30,6 +62,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--results-tsv", type=Path, default=Path("results.tsv"))
     parser.add_argument("--output", type=Path, default=Path(DEFAULT_OUTPUT))
     parser.add_argument("--duration", type=float, default=DEFAULT_DURATION_SECONDS)
+    parser.add_argument("--scale", type=float, default=DEFAULT_SCALE)
     return parser.parse_args()
 
 
@@ -194,16 +227,57 @@ def annotate_frame(image: Image.Image, spec: FrameSpec, specs: list[FrameSpec]) 
     return frame.convert("RGB")
 
 
-def build_gif(specs: list[FrameSpec], output_path: Path, duration_seconds: float) -> None:
+def scale_frame(frame: Image.Image, scale: float) -> Image.Image:
+    if scale == 1:
+        return frame
+    size = (max(1, round(frame.width * scale)), max(1, round(frame.height * scale)))
+    return frame.resize(size, RESAMPLE_LANCZOS)
+
+
+def build_global_palette(frames: list[Image.Image]) -> Image.Image:
+    if not frames:
+        raise ValueError("Cannot build palette from no frames.")
+
+    frame_w, frame_h = frames[0].size
+    swatch_h = max(120, frame_h // 4)
+    palette_source = Image.new("RGB", (frame_w, swatch_h + frame_h * len(frames)), (255, 255, 255))
+
+    swatch_w = max(1, frame_w // len(UI_PALETTE_COLORS))
+    for idx, color in enumerate(UI_PALETTE_COLORS):
+        x1 = idx * swatch_w
+        x2 = frame_w if idx == len(UI_PALETTE_COLORS) - 1 else (idx + 1) * swatch_w
+        ImageDraw.Draw(palette_source).rectangle((x1, 0, x2, swatch_h), fill=color)
+
+    for idx, frame in enumerate(frames):
+        palette_source.paste(frame, (0, swatch_h + frame_h * idx))
+
+    palette = palette_source.convert("P", palette=PALETTE_ADAPTIVE, colors=256, dither=DITHER_NONE)
+    raw_palette = palette.getpalette()
+    for idx, color in enumerate(UI_PALETTE_COLORS):
+        raw_palette[idx * 3 : idx * 3 + 3] = list(color)
+    palette.putpalette(raw_palette)
+    return palette
+
+
+def prepare_gif_frames(frames: list[Image.Image]) -> list[Image.Image]:
+    palette = build_global_palette(frames)
+    return [frame.quantize(palette=palette, dither=DITHER_NONE) for frame in frames]
+
+
+def build_gif(specs: list[FrameSpec], output_path: Path, duration_seconds: float, scale: float) -> None:
     if not specs:
         raise ValueError("No contact-map frames found.")
     if duration_seconds <= 0:
         raise ValueError("--duration must be positive.")
+    if scale <= 0:
+        raise ValueError("--scale must be positive.")
 
     frames = []
     for spec in specs:
         with Image.open(spec.image_path) as image:
-            frames.append(annotate_frame(image, spec, specs))
+            frames.append(scale_frame(annotate_frame(image, spec, specs), scale))
+
+    frames = prepare_gif_frames(frames)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     frames[0].save(
@@ -212,7 +286,7 @@ def build_gif(specs: list[FrameSpec], output_path: Path, duration_seconds: float
         append_images=frames[1:],
         duration=int(duration_seconds * 1000),
         loop=0,
-        optimize=False,
+        optimize=True,
         disposal=2,
     )
 
@@ -220,8 +294,8 @@ def build_gif(specs: list[FrameSpec], output_path: Path, duration_seconds: float
 def main() -> None:
     args = parse_args()
     specs = read_frame_specs(args.results_tsv)
-    build_gif(specs, args.output, args.duration)
-    print(f"Saved {args.output} with {len(specs)} frames at {args.duration:.2f}s/frame")
+    build_gif(specs, args.output, args.duration, args.scale)
+    print(f"Saved {args.output} with {len(specs)} frames at {args.duration:.2f}s/frame, scale={args.scale:.2f}")
 
 
 if __name__ == "__main__":
