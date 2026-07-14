@@ -45,7 +45,7 @@ from prepare import (
 LAYER = 79                # default layer; must exist in protein_data
 SEED = 42
 
-EPOCHS = 200
+EPOCHS = 400
 BATCH_SIZE = 65536
 LR = 1e-2
 WEIGHT_DECAY = 1e-4
