@@ -16,6 +16,25 @@ To set up a new experiment, work with the user to:
 5. **Check result tracking**: `train.py` appends one row per completed run to `results.tsv`. If the file is missing, the first run creates it with a header.
 6. **Confirm and go**: confirm setup looks good, then start the experiment loop.
 
+## Runtime Worker And Environment
+
+Use the PJ worker for training and smoke tests:
+
+```bash
+ssh -CAXY ws-d22fb142a022623d-worker-22llm.yulang+root.ailab-beam.pod@h.pjlab.org.cn
+```
+
+On the worker, activate the existing conda environment before running project commands:
+
+```bash
+source /root/miniconda3/etc/profile.d/conda.sh
+conda activate esmfold2
+cd /mnt/shared-storage-gpfs2/beam-gpfs02/yulang/master/SR_2.0/autoresearch_base
+export MPLCONFIGDIR=/tmp/matplotlib
+```
+
+The shared storage path is mounted on the worker, so code edits made in this repository are visible there. Do not reinstall dependencies unless the environment is missing a required package.
+
 ## Experimentation
 
 Each experiment trains one contact probe on prepared ESMC attention-map features and evaluates it on fixed eval proteins. Launch it from this directory:
@@ -97,7 +116,7 @@ results.tsv
   tabular index linking commit -> primary_metric -> output_dir
 ```
 
-The branch advances only when the code change is worth keeping. Bad experiments can still keep their artifact directory for inspection, but their code should be discarded by returning to the previous good commit.
+The branch advances only when the code change is worth keeping. Bad experiments can still keep their artifact directory for inspection, but their code should be discarded by returning to the previous good commit. The previous good commit is the latest row in `results.tsv` whose `status` is `keep`.
 
 ## Experiment Loop
 
@@ -124,7 +143,7 @@ python train.py --description "brief experiment description" > run.log 2>&1
    - `discard` if the run is worse or not worth the added complexity.
    - `crash` if the run failed before producing valid metrics.
 7. If keeping, continue from the new commit.
-8. If discarding, reset the code to the previous good commit. Keep the `auto_records` output directory as evidence unless the user asks to clean it.
+8. If discarding, find the latest `keep` row in `results.tsv`, reset the code to that commit, and keep the discarded run's `auto_records` output directory as evidence unless the user asks to clean it.
 
 Crashes should be debugged if the issue is a simple implementation bug. If the idea itself is broken, record the failed attempt and move on.
 
