@@ -1,8 +1,6 @@
 # autoresearch
 
-<video src="docs/sciforge_auto.webm" controls muted loop playsinline width="100%">
-  Your browser does not support the video tag.
-</video>
+![SciForge autonomous research demo](docs/sciforge_auto.gif)
 
 ![Autoresearch progress](docs/progress.png)
 
