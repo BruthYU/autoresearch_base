@@ -103,6 +103,8 @@ Do not commit `results.tsv` or `auto_records/` unless the human explicitly asks 
 
 Git is used to preserve and compare code variants, not to store full experiment results.
 
+Keep commits local only. Do not push, open pull requests, or otherwise submit changes to GitHub unless the human explicitly asks.
+
 The intended relationship is:
 
 ```text

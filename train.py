@@ -154,6 +154,18 @@ def current_git_commit() -> str:
         return "unknown"
 
 
+def current_git_subject() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "show", "-s", "--format=%s", "HEAD"],
+            cwd=Path(__file__).resolve().parent,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:
+        return ""
+
+
 def write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         return
@@ -347,6 +359,7 @@ def main() -> None:
     out_dir = make_output_dir()
     timestamp = out_dir.name.removesuffix("_outputs")
     commit = current_git_commit()
+    description = current_git_subject() or args.description or f"layer {layer} contact probe"
     print(f"Output dir: {out_dir.resolve()}")
 
     model = ContactProbe(x.shape[-1]).to(device)
@@ -381,7 +394,7 @@ def main() -> None:
         "timestamp": timestamp,
         "commit": commit,
         "status": args.status,
-        "description": args.description or f"layer {layer} contact probe",
+        "description": description,
         "train_loss": float(smooth_loss),
         "training_seconds": t_train - t_start,
         "total_seconds": t_end - t_start,

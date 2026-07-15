@@ -1,13 +1,13 @@
   请根据 /mnt/shared-storage-gpfs2/beam-gpfs02/yulang/master/SR_2.0/autoresearch_base/program.md 启动 autoresearch loop。
 
   目标：改进 contact probe 的 eval_long_P@L。请严格遵守 program.md：
-  1. 只修改 train.py，不修改 prepare.py、protein_data 或评估指标。
+  1. 只修改 train.py，不修改 prepare.py、protein_data 或评估指标，不新增文件
   2. 使用 worker：
      ssh -CAXY ws-d22fb142a022623d-worker-22llm.yulang+root.ailab-beam.pod@h.pjlab.org.cn
      conda 环境使用 esmfold2。
   3. 每轮只尝试一个清晰的实验想法。
   4. 修改代码后先 commit，再运行实验。
-  5. 先用 smoke run 检查，再跑 full run。
+  5. 使用最简单的指令直接full run
   6. 每次实验后检查 summary.json、eval_metrics.csv、figures/contact_maps_eval_layer_XX.png 和 results.tsv。
   7. 如果结果值得保留，把 results.tsv 对应行 status 改成 keep；否则改成 discard，并回到上一个好 commit，但保留 auto_records 作为证据。
   8. 不要提交 protein_data、auto_records、results.tsv，除非我明确要求。
