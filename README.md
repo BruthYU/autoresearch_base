@@ -1,5 +1,9 @@
 # autoresearch
 
+<video src="docs/sciforge_auto.webm" controls muted loop playsinline width="100%">
+  Your browser does not support the video tag.
+</video>
+
 ![Autoresearch progress](docs/progress.png)
 
 ![Contact map timeline](docs/contact_maps_timeline.gif)
